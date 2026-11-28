@@ -2,3 +2,4 @@ node_modules
 /rust/pkg
 /rust/target
 /dist
+/dist-rust

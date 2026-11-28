@@ -48,7 +48,7 @@ describe("end-to-end", () => {
                 : pathname.endsWith(".html")
                 ? "text/html"
                 : "text/javascript";
-            createReadStream(join("dist", pathname))
+            createReadStream(join("dist-rust", pathname))
                 .on("error", () => res.writeHead(404).end())
                 .pipe(res.writeHead(200, { "Content-Type": type }));
         });
