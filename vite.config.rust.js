@@ -14,6 +14,7 @@ export default {
         plugins: () => [wasm()],
     },
     build: {
+        outDir: "dist-rust",
         rollupOptions: {
             input: {
                 main: "rust.html",
