@@ -21,7 +21,7 @@ Resources:
             Handler: s3-upload-custom-resource.handler
             MemorySize: 10240
             Timeout: 180
-            Runtime: nodejs24.x
+            Runtime: nodejs26.x
             Policies:
                 - S3CrudPolicy:
                     BucketName: !Ref WebsiteBucket
