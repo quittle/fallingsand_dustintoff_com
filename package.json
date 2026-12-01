@@ -21,7 +21,7 @@
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",
-        "electron": "^45.4.1",
+        "electron": "^45.5.0",
         "gl-matrix": "^3.4.3",
         "hello-wasm": "file:rust/pkg",
         "jest": "^30.5.2",
