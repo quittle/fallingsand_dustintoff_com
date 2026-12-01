@@ -36,7 +36,7 @@ jobs:
             - run: npm run test
             - name: Configure AWS Credentials
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              uses: aws-actions/configure-aws-credentials@v6.3.0
+              uses: aws-actions/configure-aws-credentials@v6.3.1
               with:
                   role-to-assume: arn:aws:iam::915290536872:role/fallingsand.dustintoff.com-deploy
                   role-session-name: Deploy_via_GitHub_to_AWS_via_FederatedOIDC
