@@ -9,6 +9,9 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        concurrency:
+            group: ${{ github.ref == 'refs/heads/main' && 'deploy-main' || github.run_id }}
+            cancel-in-progress: false
         permissions:
             id-token: write
             contents: read
