@@ -42,6 +42,9 @@ Resources:
         Properties:
             DomainName: fallingsand.dustintoff.com
             ValidationMethod: DNS
+            DomainValidationOptions:
+                - DomainName: fallingsand.dustintoff.com
+                  HostedZoneId: !Ref DomainHostedZoneId
 
     WebsiteBucket:
         Type: AWS::S3::Bucket
