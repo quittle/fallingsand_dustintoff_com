@@ -1,6 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Parameters:
+    DomainHostedZoneId:
+        Type: String
+        Default: Z1ER5K5Q0HJR06
+        Description: The fixed hosted zone id that manages the domain dustintoff.com in Route 53
     DeploymentContentVersion:
         Type: String
         Description: Any unique string identifying the files being deployed. The deploy script passes the packaged CodeUri (an S3 URI that changes whenever the content changes).
@@ -84,3 +88,13 @@ Resources:
                     MinimumProtocolVersion: TLSv1.2_2021
                     # SslSupportMethod is a cfn-lint dependency of AcmCertificateArn (E3021).
                     SslSupportMethod: sni-only
+
+    SiteDomainName:
+        Type: AWS::Route53::RecordSet
+        Properties:
+            HostedZoneId: !Ref DomainHostedZoneId
+            Name: fallingsand.dustintoff.com
+            Type: A
+            AliasTarget:
+                HostedZoneId: Z2FDTNDATAQYW2
+                DNSName: !GetAtt WwwDistribution.DomainName
