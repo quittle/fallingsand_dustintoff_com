@@ -47,8 +47,11 @@ Resources:
         Type: AWS::S3::Bucket
         Properties:
             BucketName: fallingsand.dustintoff.com
-            WebsiteConfiguration:
-                IndexDocument: index.html
+            PublicAccessBlockConfiguration:
+                BlockPublicAcls: true
+                BlockPublicPolicy: true
+                IgnorePublicAcls: true
+                RestrictPublicBuckets: true
 
     WebsiteBucketPolicy:
         Type: AWS::S3::BucketPolicy
@@ -56,13 +59,25 @@ Resources:
             Bucket: !Ref WebsiteBucket
             PolicyDocument:
                 Version: "2012-10-17"
-                Id: Policy1517636620456
                 Statement:
-                    - Sid: Stmt1517636618597
+                    - Sid: AllowCloudFrontServicePrincipal
                       Effect: Allow
-                      Principal: "*"
+                      Principal:
+                          Service: cloudfront.amazonaws.com
                       Action: s3:GetObject
                       Resource: !Sub "arn:aws:s3:::${WebsiteBucket}/*"
+                      Condition:
+                          StringEquals:
+                              AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${WwwDistribution}"
+
+    WebsiteOriginAccessControl:
+        Type: AWS::CloudFront::OriginAccessControl
+        Properties:
+            OriginAccessControlConfig:
+                Name: fallingsand.dustintoff.com
+                OriginAccessControlOriginType: s3
+                SigningBehavior: always
+                SigningProtocol: sigv4
 
     WwwDistribution:
         Type: AWS::CloudFront::Distribution
@@ -78,7 +93,8 @@ Resources:
                 Enabled: true
                 Origins:
                     - Id: S3-fallingsand.dustintoff.com
-                      DomainName: fallingsand.dustintoff.com.s3.amazonaws.com
+                      DomainName: !GetAtt WebsiteBucket.RegionalDomainName
+                      OriginAccessControlId: !GetAtt WebsiteOriginAccessControl.Id
                       S3OriginConfig:
                           OriginAccessIdentity: ""
                 PriceClass: PriceClass_100
