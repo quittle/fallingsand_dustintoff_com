@@ -26,6 +26,9 @@ Resources:
             MemorySize: 10240
             Timeout: 180
             Runtime: nodejs26.x
+            Description: Uploads fallingsand.dustintoff.com website files to S3
+            Tags:
+                Name: fallingsand.dustintoff.com
             Policies:
                 - S3CrudPolicy:
                     BucketName: !Ref WebsiteBucket
@@ -78,6 +81,7 @@ Resources:
         Properties:
             OriginAccessControlConfig:
                 Name: fallingsand.dustintoff.com
+                Description: Origin access control for fallingsand.dustintoff.com website
                 OriginAccessControlOriginType: s3
                 SigningBehavior: always
                 SigningProtocol: sigv4
@@ -86,6 +90,7 @@ Resources:
         Type: AWS::CloudFront::Distribution
         Properties:
             DistributionConfig:
+                Comment: fallingsand.dustintoff.com website
                 Aliases:
                     - fallingsand.dustintoff.com
                 DefaultRootObject: index.html
@@ -107,6 +112,9 @@ Resources:
                     MinimumProtocolVersion: TLSv1.2_2021
                     # SslSupportMethod is a cfn-lint dependency of AcmCertificateArn (E3021).
                     SslSupportMethod: sni-only
+            Tags:
+                - Key: Name
+                  Value: fallingsand.dustintoff.com
 
     SiteDomainName:
         Type: AWS::Route53::RecordSet
