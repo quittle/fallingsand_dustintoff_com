@@ -15,6 +15,7 @@ Resources:
     S3UploadLambdaLayer:
         Type: AWS::Serverless::LayerVersion
         Properties:
+      LayerName: fallingsand-dustintoff-com-s3-upload
             ContentUri: ../node_modules/s3-upload-custom-resource-lambda-layer/dist/layer.zip
 
     S3UploadLambda:
