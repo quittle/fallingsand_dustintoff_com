@@ -20,6 +20,7 @@
         "deploy": "./scripts/deploy"
     },
     "devDependencies": {
+        "@aws/cloudformation-validate": "^1.17.1",
         "@types/jest": "^30.0.0",
         "electron": "^45.5.0",
         "gl-matrix": "^3.4.3",
