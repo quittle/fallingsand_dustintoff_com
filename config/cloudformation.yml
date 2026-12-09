@@ -9,17 +9,30 @@ Parameters:
         Type: String
         Description: Any unique string identifying the files being deployed. The deploy script passes the packaged CodeUri (an S3 URI that changes whenever the content changes).
 Description: Manage the existing fallingsand.dustintoff.com bucket and CloudFront distribution (imported, not created).
+Metadata:
+    com.aws.cloudformation.Context:
+        arch: "Static site: CloudFront (OAC) -> private S3 bucket; the s3-upload Lambda syncs dist/ into the bucket on deploy; ACM certificate and Route 53 alias for fallingsand.dustintoff.com"
 
 Resources:
 
     S3UploadLambdaLayer:
         Type: AWS::Serverless::LayerVersion
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "s3-upload custom-resource layer used by S3UploadLambda"
+                mutable: change-with-constraints
+                mutability:
+                    LayerName: must-never-change
         Properties:
             LayerName: fallingsand-dustintoff-com-s3-upload
             ContentUri: ../node_modules/s3-upload-custom-resource-lambda-layer/dist/layer.zip
 
     S3UploadLambda:
         Type: AWS::Serverless::Function
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Uploads the built site files to the website bucket during deploy"
+                mutable: change-with-constraints
         Properties:
             Layers: [!Ref S3UploadLambdaLayer]
             CodeUri: ../dist
@@ -36,6 +49,12 @@ Resources:
 
     DeployWebsite:
         Type: Custom::UploadFilesToS3
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Custom resource that triggers the site upload on every deploy"
+                must:
+                    - "ContentVersion must change on every deploy or files are not re-uploaded"
+                mutable: change-with-constraints
         Properties:
             ServiceToken: !GetAtt S3UploadLambda.Arn
             BucketName: !Ref WebsiteBucket
@@ -43,15 +62,33 @@ Resources:
 
     SiteCertificate:
         Type: AWS::CertificateManager::Certificate
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "TLS certificate for fallingsand.dustintoff.com"
+                mutable: change-with-constraints
+                mutability:
+                    DomainName: must-never-change
+                    DomainValidationOptions: must-never-change
         Properties:
             DomainName: fallingsand.dustintoff.com
             ValidationMethod: DNS
             DomainValidationOptions:
                 - DomainName: fallingsand.dustintoff.com
                   HostedZoneId: !Ref DomainHostedZoneId
+            Tags:
+                - Key: Name
+                  Value: fallingsand.dustintoff.com
 
     WebsiteBucket:
         Type: AWS::S3::Bucket
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Private website bucket; only CloudFront (via OAC) can read it"
+                must:
+                    - "Public access stays blocked; reads go through CloudFront only"
+                mutable: change-with-constraints
+                mutability:
+                    BucketName: must-never-change
         Properties:
             BucketName: fallingsand.dustintoff.com
             PublicAccessBlockConfiguration:
@@ -59,9 +96,18 @@ Resources:
                 BlockPublicPolicy: true
                 IgnorePublicAcls: true
                 RestrictPublicBuckets: true
+            Tags:
+                - Key: Name
+                  Value: fallingsand.dustintoff.com
 
     WebsiteBucketPolicy:
         Type: AWS::S3::BucketPolicy
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Allows only this site's CloudFront distribution to read the bucket"
+                mutable: change-with-constraints
+                mutability:
+                    Bucket: must-never-change
         Properties:
             Bucket: !Ref WebsiteBucket
             PolicyDocument:
@@ -79,6 +125,10 @@ Resources:
 
     WebsiteOriginAccessControl:
         Type: AWS::CloudFront::OriginAccessControl
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Origin access control letting CloudFront read the private bucket"
+                mutable: change-with-constraints
         Properties:
             OriginAccessControlConfig:
                 Name: fallingsand.dustintoff.com
@@ -89,6 +139,12 @@ Resources:
 
     WwwDistribution:
         Type: AWS::CloudFront::Distribution
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Serves fallingsand.dustintoff.com from the private bucket"
+                must:
+                    - "Keep the OAC origin and redirect-to-https"
+                mutable: change-with-constraints
         Properties:
             DistributionConfig:
                 Comment: fallingsand.dustintoff.com website
@@ -119,6 +175,12 @@ Resources:
 
     SiteDomainName:
         Type: AWS::Route53::RecordSet
+        Metadata:
+            com.aws.cloudformation.Context:
+                why: "Alias record pointing fallingsand.dustintoff.com at the distribution"
+                mutable: change-with-constraints
+                mutability:
+                    HostedZoneId: must-never-change
         Properties:
             HostedZoneId: !Ref DomainHostedZoneId
             Name: fallingsand.dustintoff.com
