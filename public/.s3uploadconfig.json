@@ -13,6 +13,10 @@
             "cacheControl": "public, max-age=900",
             "contentType": "image/png"
         },
+        "**/*.ico": {
+            "cacheControl": "public, max-age=900",
+            "contentType": "image/x-icon"
+        },
         "**/*.grw": {
             "cacheControl": "public, max-age=900",
             "contentType": "text/xml"
