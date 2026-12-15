@@ -8,6 +8,14 @@ updates:
     directory: /rust
     schedule:
       interval: monthly
+  - package-ecosystem: rust-toolchain
+    directory: /rust
+    schedule:
+      interval: monthly
+    groups:
+      rust-toolchain:
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
