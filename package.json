@@ -23,7 +23,7 @@
         "@aws/cloudformation-validate": "^1.17.1",
         "@types/jest": "^30.0.0",
         "electron": "^45.5.0",
-        "gl-matrix": "^3.4.3",
+        "gl-matrix": "^3.4.4",
         "hello-wasm": "file:rust/pkg",
         "jest": "^30.5.2",
         "prettier": "^3.10.1",
